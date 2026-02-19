@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roleta do Amor - O que vamos comer? 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 30px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 3px 3px 0 rgba(255, 107, 139, 0.5);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: white;
+            margin-bottom: 30px;
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .subtitle span {
+            font-size: 1.5rem;
+        }
+
+        .roulette-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0 40px;
+        }
+
+        .wheel {
+            width: 450px;
+            height: 450px;
+            border-radius: 50%;
+            background: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.3), 0 0 0 10px rgba(255, 255, 255, 0.5);
+            transition: transform 3s cubic-bezier(0.25, 0.1, 0.15, 1);
+            cursor: pointer;
+        }
+
+        .wheel-section {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: bottom right;
+            left: 0;
+            top: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-size: 1.1rem;
+            padding: 20px;
+            text-align: center;
+            box-shadow: inset -2px -2px 5px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            word-break: break-word;
+        }
+
+        .wheel-section span {
+            transform: rotate(45deg);
+            display: block;
+            max-width: 100px;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 25px solid transparent;
+            border-right: 25px solid transparent;
+            border-top: 50px solid #ff6b8b;
+            filter: drop-shadow(0 10px 5px rgba(0, 0, 0, 0.2));
+            z-index: 10;
+        }
+
+        .pointer::after {
+            content: '❤️';
+            position: absolute;
+            top: -45px;
+            left: -12px;
+            font-size: 24px;
+            transform: rotate(180deg);
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-spin {
+            background: #ff6b8b;
+            color: white;
+        }
+
+        .btn-spin:hover {
+            background: #ff4d6d;
+            transform: scale(1.05);
+            box-shadow: 0 15px 30px rgba(255, 75, 100, 0.4);
+        }
+
+        .btn-reset {
+            background: white;
+            color: #ff6b8b;
+        }
+
+        .btn-reset:hover {
+            background: #f8f9fa;
+            transform: scale(1.05);
+        }
+
+        .result {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 2px 2px 0 #ff6b8b;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 60px;
+            backdrop-filter: blur(5px);
+            border: 2px dashed white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .food-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0 20px;
+        }
+
+        .food-item {
+            background: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #ff6b8b;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .food-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border-color: #ff6b8b;
+        }
+
+        .food-item.selected {
+            background: #ff6b8b;
+            color: white;
+            border-color: white;
+        }
+
+        .food-item .emoji {
+            font-size: 1.2rem;
+        }
+
+        .edit-section {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 30px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .edit-title {
+            color: white;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .edit-input {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .edit-input input {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            outline: none;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .edit-input input:focus {
+            border-color: #ff6b8b;
+        }
+
+        .edit-input button {
+            padding: 15px 30px;
+            background: #ff6b8b;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .edit-input button:hover {
+            background: #ff4d6d;
+            transform: scale(1.05);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: white;
+            font-size: 1rem;
+        }
+
+        @media (max-width: 600px) {
+            .wheel {
+                width: 300px;
+                height: 300px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .wheel-section {
+                font-size: 0.8rem;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍽️ Roleta do Amor 💕</h1>
+        <div class="subtitle">
+            <span>👩‍❤️‍👨</span> O que vamos comer hoje, meu amor? <span>👩‍❤️‍👨</span>
+        </div>
+
+        <div class="roulette-container">
+            <div class="pointer"></div>
+            <div class="wheel" id="wheel"></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-spin" id="spinBtn">
+                <span>🎲</span> Girar Roleta
+            </button>
+            <button class="btn btn-reset" id="resetBtn">
+                <span>🔄</span> Reiniciar
+            </button>
+        </div>
+
+        <div class="result" id="result">
+            Prontos para decidir? ❤️
+        </div>
+
+        <div class="food-list" id="foodList"></div>
+
+        <div class="edit-section">
+            <div class="edit-title">
+                <span>✏️</span> Personalize suas opções
+            </div>
+            <div class="edit-input">
+                <input type="text" id="newFoodInput" placeholder="Digite uma comida (ex: Pizza)">
+                <button id="addFoodBtn">Adicionar</button>
+            </div>
+            <p style="color: white; margin-top: 10px; font-size: 0.9rem;">Clique nos itens acima para remover</p>
+        </div>
+
+        <div class="footer">
+            Feito com ❤️ por jhona seu principe encantado 
+        </div>
+    </div>
+
+    <script>
+        const foods = [
+            { name: 'Pizza', emoji: '🍕' },
+            { name: 'Hambúrguer', emoji: '🍔' },
+            { name: 'Sushi', emoji: '🍣' },
+            { name: 'Massas', emoji: '🍝' },
+            { name: 'Churrasco', emoji: '🥩' },
+            { name: 'Comida Mexicana', emoji: '🌮' },
+            { name: 'Comida Árabe', emoji: '🥙' },
+            { name: 'Sorvete', emoji: '🍨' }
+        ];
+
+        let currentRotation = 0;
+        let isSpinning = false;
+        let selectedFood = null;
+
+        const wheel = document.getElementById('wheel');
+        const resultDiv = document.getElementById('result');
+        const foodListDiv = document.getElementById('foodList');
+        const spinBtn = document.getElementById('spinBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const newFoodInput = document.getElementById('newFoodInput');
+        const addFoodBtn = document.getElementById('addFoodBtn');
+
+        const colors = [
+            '#FF6B8B', '#FF8E9E', '#FFB3B3', '#FFD3B5',
+            '#A8E6CF', '#DCEDC1', '#FFD3B5', '#FFB3B3'
+        ];
+
+        function createWheelSections() {
+            const sections = foods.length;
+            const anglePerSection = 360 / sections;
+            let html = '';
+            
+            foods.forEach((food, index) => {
+                const rotation = index * anglePerSection;
+                const color = colors[index % colors.length];
+                
+                html += `
+                    <div class="wheel-section" style="transform: rotate(${rotation}deg) skewY(${90 - anglePerSection}deg); background: ${color};">
+                        <span style="transform: rotate(${45 - rotation}deg) skewY(-${90 - anglePerSection}deg);">${food.emoji} ${food.name}</span>
+                    </div>
+                `;
+            });
+            
+            wheel.innerHTML = html;
+        }
+
+        function updateFoodList() {
+            foodListDiv.innerHTML = '';
+            foods.forEach((food, index) => {
+                const item = document.createElement('div');
+                item.className = 'food-item';
+                if (selectedFood && selectedFood.name === food.name) {
+                    item.classList.add('selected');
+                }
+                item.innerHTML = `<span class="emoji">${food.emoji}</span> ${food.name}`;
+                item.addEventListener('click', () => {
+                    if (foods.length > 3) {
+                        foods.splice(index, 1);
+                        createWheelSections();
+                        updateFoodList();
+                        resultDiv.textContent = 'Item removido! ❤️';
+                    } else {
+                        alert('Mantenha pelo menos 3 opções para o jantar! 😊');
+                    }
+                });
+                foodListDiv.appendChild(item);
+            });
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+            
+            isSpinning = true;
+            const spins = Math.floor(Math.random() * 5) + 8; // 8-13 voltas
+            const extraDegrees = Math.floor(Math.random() * 360);
+            const newRotation = currentRotation + (spins * 360) + extraDegrees;
+            
+            wheel.style.transform = `rotate(${newRotation}deg)`;
+            currentRotation = newRotation;
+
+            setTimeout(() => {
+                isSpinning = false;
+                const finalAngle = currentRotation % 360;
+                const sectionAngle = 360 / foods.length;
+                let selectedIndex = Math.floor((360 - (finalAngle % 360)) / sectionAngle) % foods.length;
+                
+                // Ajuste fino para o ponteiro
+                if ((360 - (finalAngle % 360)) % sectionAngle < sectionAngle / 2) {
+                    selectedIndex = (selectedIndex + 1) % foods.length;
+                }
+                
+                selectedFood = foods[selectedIndex];
+                resultDiv.innerHTML = `${selectedFood.emoji} ${selectedFood.name} ${selectedFood.emoji}`;
+                updateFoodList();
+                
+                // Efeito especial
+                resultDiv.style.animation = 'none';
+                resultDiv.offsetHeight;
+                resultDiv.style.animation = 'pulse 0.5s';
+            }, 3000);
+        }
+
+        function resetWheel() {
+            currentRotation = 0;
+            wheel.style.transform = 'rotate(0deg)';
+            selectedFood = null;
+            resultDiv.textContent = 'Prontos para decidir? ❤️';
+            updateFoodList();
+        }
+
+        function addNewFood() {
+            const foodName = newFoodInput.value.trim();
+            if (foodName) {
+                if (foods.length >= 12) {
+                    alert('Muitas opções! Escolha no máximo 12 para não complicar 😅');
+                    return;
+                }
+                
+                // Escolhe um emoji aleatório relacionado a comida
+                const emojis = ['🍕', '🍔', '🍣', '🍝', '🥩', '🌮', '🥙', '🍨', '🍰', '🥗', '🍲', '🍛', '🍜', '🍱', '🥟'];
+                const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+                
+                foods.push({ name: foodName, emoji: randomEmoji });
+                createWheelSections();
+                updateFoodList();
+                newFoodInput.value = '';
+                resultDiv.textContent = 'Novo item adicionado! 🎉';
+            }
+        }
+
+        // Event Listeners
+        spinBtn.addEventListener('click', spinWheel);
+        resetBtn.addEventListener('click', resetWheel);
+        addFoodBtn.addEventListener('click', addNewFood);
+        newFoodInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addNewFood();
+            }
+        });
+
+        // Inicialização
+        createWheelSections();
+        updateFoodList();
+
+        // Efeito de clique na roleta
+        wheel.addEventListener('click', spinWheel);
+    </script>
+</body>
+</html>
